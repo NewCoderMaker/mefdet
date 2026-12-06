@@ -1,0 +1,842 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Mefdet — Ondyn AI Assistant</title>
+<style>
+:root {
+  --mefdet-dark: #0B3B59;
+  --mefdet-primary: #15699A;
+  --mefdet-gold: #F5C52C;
+  --mefdet-gold-hover: #e0b01b;
+  --bg-light: #f1f5f9;
+  --text-main: #1e293b;
+  --line: #e2e8f0;
+  --muted: #64748b;
+  --ok: #16a34a;
+  --danger: #b91c1c;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--bg-light);
+  color: var(--text-main);
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  line-height: 1.5;
+}
+button { font-family: inherit; }
+:focus-visible { outline: 2px solid var(--mefdet-primary); outline-offset: 2px; }
+
+/* ==================== HEADER ==================== */
+.chat-header {
+  background-color: var(--mefdet-dark);
+  color: #fff;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+  flex-shrink: 0;
+  position: relative;
+  z-index: 5;
+}
+.brand-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.logo-box {
+  width: 40px; height: 40px; background: #fff; border-radius: 10px;
+  padding: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.logo-box img { width: 100%; height: 100%; object-fit: contain; }
+.assistant-name { font-weight: 800; font-size: 1.05rem; display: flex; align-items: center; gap: 6px; }
+.status-dot {
+  width: 8px; height: 8px; background: #22c55e; border-radius: 50%;
+  display: inline-block; flex-shrink: 0; box-shadow: 0 0 0 0 rgba(34,197,94,.6);
+  animation: pulse 2.4s infinite;
+}
+.status-dot.busy { background: var(--mefdet-gold); animation-duration: .9s; }
+.status-dot.done { background: #94a3b8; animation: none; }
+@keyframes pulse {
+  0% { box-shadow: 0 0 0 0 rgba(34,197,94,.55); }
+  70% { box-shadow: 0 0 0 7px rgba(34,197,94,0); }
+  100% { box-shadow: 0 0 0 0 rgba(34,197,94,0); }
+}
+.assistant-sub { font-size: .78rem; color: #bae6fd; }
+.header-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.lang-switcher {
+  display: flex; gap: 3px; background: rgba(255,255,255,.12);
+  border-radius: 8px; padding: 3px;
+}
+.lang-btn {
+  border: none; background: transparent; color: #fff; font-size: .72rem;
+  font-weight: 700; padding: 4px 8px; border-radius: 6px; cursor: pointer; transition: all .2s;
+}
+.lang-btn:hover { color: var(--mefdet-gold); }
+.lang-btn.active { background: var(--mefdet-gold); color: var(--mefdet-dark); }
+.turn-counter {
+  font-size: .78rem; background: rgba(255,255,255,.14); padding: 4px 10px;
+  border-radius: 999px; color: #e0f2fe; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.icon-link {
+  color: #e0f2fe; text-decoration: none; font-size: .88rem; font-weight: 600;
+  padding: 6px 12px; border: 1px solid rgba(255,255,255,.25); border-radius: 8px;
+  transition: background .2s; background: none; cursor: pointer; white-space: nowrap;
+}
+.icon-link:hover { background: rgba(255,255,255,.12); }
+.progress-track { height: 3px; background: rgba(255,255,255,.14); flex-shrink: 0; }
+.progress-fill {
+  height: 100%; width: 0%;
+  background: linear-gradient(90deg, var(--mefdet-gold), #fde68a);
+  transition: width .45s cubic-bezier(.22,1,.36,1);
+}
+
+/* ==================== CHAT ==================== */
+.chat-wrapper {
+  flex: 1; max-width: 780px; width: 100%; margin: 0 auto;
+  display: flex; flex-direction: column; overflow: hidden;
+  background: #fff; box-shadow: 0 0 20px rgba(0,0,0,.05); min-height: 0;
+}
+.messages-area {
+  flex: 1; overflow-y: auto; padding: 20px; display: flex; flex-direction: column;
+  gap: 14px; min-height: 0; scroll-behavior: smooth;
+  scrollbar-width: thin; scrollbar-color: var(--mefdet-primary) #eef2f7;
+}
+.messages-area::-webkit-scrollbar { width: 10px; }
+.messages-area::-webkit-scrollbar-track { background: #eef2f7; }
+.messages-area::-webkit-scrollbar-thumb {
+  background: var(--mefdet-primary); border-radius: 99px; border: 2px solid #eef2f7;
+}
+.messages-area::-webkit-scrollbar-thumb:hover { background: var(--mefdet-dark); }
+.msg-row { display: flex; flex-direction: column; animation: fadeIn .22s ease; }
+.msg-row.user { align-items: flex-end; }
+.msg-row.assistant { align-items: flex-start; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+.msg-bubble {
+  max-width: 82%; padding: 12px 16px; border-radius: 16px; font-size: .96rem;
+  line-height: 1.55; word-wrap: break-word; overflow-wrap: anywhere; white-space: pre-wrap;
+}
+.msg-assistant { background: #f1f5f9; color: var(--text-main); border-bottom-left-radius: 4px; border: 1px solid var(--line); }
+.msg-user { background: var(--mefdet-primary); color: #fff; border-bottom-right-radius: 4px; }
+.msg-time { font-size: .68rem; color: #94a3b8; margin: 4px 6px 0; }
+.msg-error .msg-bubble { background: #fef2f2; border-color: #fecaca; color: var(--danger); }
+.retry-btn {
+  margin-top: 8px; align-self: flex-start; background: #fff; border: 1.5px solid #fecaca;
+  color: var(--danger); font-weight: 700; font-size: .82rem; padding: 6px 12px;
+  border-radius: 8px; cursor: pointer; transition: background .2s;
+}
+.retry-btn:hover { background: #fee2e2; }
+.typing-indicator {
+  align-self: flex-start; background: #f1f5f9; border: 1px solid var(--line);
+  padding: 13px 16px; border-radius: 16px; border-bottom-left-radius: 4px;
+  display: none; gap: 5px; align-items: center;
+}
+.typing-indicator.show { display: flex; }
+.typing-indicator i { width: 6px; height: 6px; border-radius: 50%; background: var(--mefdet-primary); opacity: .45; animation: bob 1.1s infinite; }
+.typing-indicator i:nth-child(2) { animation-delay: .16s; }
+.typing-indicator i:nth-child(3) { animation-delay: .32s; }
+@keyframes bob { 0%,60%,100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-5px); opacity: 1; } }
+.email-chip {
+  display: none; align-self: center; align-items: center; gap: 6px;
+  background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534;
+  font-size: .78rem; font-weight: 600; padding: 5px 12px; border-radius: 999px;
+}
+.email-chip.show { display: inline-flex; }
+
+/* ==================== FOOTER ==================== */
+.chat-footer { padding: 14px 16px; background: #f8fafc; border-top: 1px solid var(--line); flex-shrink: 0; }
+.input-form { display: flex; gap: 10px; align-items: flex-end; }
+.chat-input {
+  flex: 1; padding: 12px 14px; border: 1.5px solid #cbd5e1; border-radius: 12px;
+  font-size: .96rem; font-family: inherit; resize: none; max-height: 120px;
+  line-height: 1.45; transition: border-color .2s;
+}
+.chat-input:focus { outline: none; border-color: var(--mefdet-primary); }
+.chat-input:disabled { background: #f1f5f9; color: var(--muted); }
+.send-btn {
+  background: var(--mefdet-gold); color: var(--mefdet-dark); border: none; font-weight: 800;
+  font-size: .95rem; padding: 12px 22px; border-radius: 12px; cursor: pointer;
+  transition: background .2s, transform .12s; flex-shrink: 0;
+}
+.send-btn:hover:not(:disabled) { background: var(--mefdet-gold-hover); }
+.send-btn:active:not(:disabled) { transform: scale(.96); }
+.send-btn:disabled { opacity: .55; cursor: not-allowed; }
+.footer-note { font-size: .74rem; color: var(--muted); margin-top: 8px; text-align: center; }
+
+.decision-box { display: none; flex-direction: column; gap: 10px; text-align: center; }
+.decision-title { font-size: .95rem; font-weight: 700; color: var(--mefdet-dark); }
+.decision-buttons { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.btn-interested {
+  background: var(--mefdet-gold); color: var(--mefdet-dark); border: none; font-weight: 800;
+  font-size: .98rem; padding: 13px 22px; border-radius: 12px; cursor: pointer;
+  box-shadow: 0 4px 12px rgba(245,197,44,.35); transition: background .2s, transform .12s;
+}
+.btn-interested:hover { background: var(--mefdet-gold-hover); }
+.btn-interested:active { transform: scale(.97); }
+.btn-not-interested {
+  background: #fff; color: #475569; border: 1.5px solid #cbd5e1; font-weight: 600;
+  font-size: .95rem; padding: 13px 20px; border-radius: 12px; cursor: pointer; transition: background .2s;
+}
+.btn-not-interested:hover { background: #f1f5f9; }
+.btn-interested:disabled, .btn-not-interested:disabled { opacity: .6; cursor: wait; }
+.final-feedback {
+  display: none; text-align: center; padding: 12px; font-size: .95rem;
+  color: var(--mefdet-dark); font-weight: 600; border-radius: 12px;
+}
+.final-feedback.yes { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; }
+.final-feedback.no { background: #f8fafc; border: 1px solid var(--line); color: #475569; }
+.final-feedback .again {
+  display: inline-block; margin-top: 10px; font-size: .85rem; font-weight: 700;
+  color: var(--mefdet-primary); text-decoration: none;
+}
+.final-feedback .again:hover { text-decoration: underline; }
+
+.confirm-bar {
+  display: none; align-items: center; justify-content: space-between; gap: 12px;
+  background: #fffbeb; border: 1px solid #fde68a; border-radius: 12px; padding: 10px 14px; flex-wrap: wrap;
+}
+.confirm-bar.show { display: flex; }
+.confirm-bar span { font-size: .88rem; color: #78350f; font-weight: 600; }
+.confirm-actions { display: flex; gap: 8px; }
+.confirm-actions button { border-radius: 8px; padding: 7px 14px; font-size: .85rem; font-weight: 700; cursor: pointer; }
+.c-yes { background: var(--mefdet-dark); color: #fff; border: none; }
+.c-no { background: #fff; color: #475569; border: 1.5px solid #cbd5e1; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%) translateY(14px);
+  background: var(--mefdet-dark); color: #fff; font-size: .86rem; font-weight: 600;
+  padding: 10px 18px; border-radius: 999px; box-shadow: 0 10px 26px rgba(0,0,0,.25);
+  opacity: 0; pointer-events: none; transition: opacity .25s, transform .25s; z-index: 50;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (max-width: 680px) {
+  .chat-header { padding: 10px 14px; flex-wrap: wrap; }
+  .header-right { width: 100%; justify-content: space-between; padding-top: 8px; border-top: 1px solid rgba(255,255,255,.1); }
+  .assistant-sub { display: none; }
+  .messages-area { padding: 14px; gap: 12px; }
+  .msg-bubble { max-width: 90%; font-size: .94rem; }
+  .chat-footer { padding: 12px; }
+  .send-btn { padding: 12px 16px; }
+  .decision-buttons { flex-direction: column; }
+  .btn-interested, .btn-not-interested { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .messages-area { scroll-behavior: auto; }
+}
+</style>
+</head>
+<body>
+
+<header class="chat-header">
+  <div class="brand-info">
+    <div class="logo-box"><img src="./images/logo.jpg" alt="Mefdet" /></div>
+    <div>
+      <div class="assistant-name"><span class="status-dot" id="statusDot"></span> Ondyn · Mefdet AI</div>
+      <div class="assistant-sub" id="uiSubtitle">Asistente de bots a medida</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="lang-switcher" role="group" aria-label="Language">
+      <button type="button" class="lang-btn" data-lang="es" onclick="setChatLanguage('es')">ES</button>
+      <button type="button" class="lang-btn" data-lang="en" onclick="setChatLanguage('en')">EN</button>
+      <button type="button" class="lang-btn" data-lang="pt" onclick="setChatLanguage('pt')">PT</button>
+    </div>
+    <span class="turn-counter" id="turnCounter">0 / 12</span>
+    <button type="button" class="icon-link" id="uiRestart" onclick="askRestart()">Reiniciar</button>
+    <a href="./index.html" class="icon-link" id="uiBack">← Volver</a>
+  </div>
+</header>
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<main class="chat-wrapper">
+  <div class="messages-area" id="messagesArea" role="log" aria-live="polite" aria-relevant="additions"></div>
+  <div class="typing-indicator" id="typingIndicator" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="email-chip" id="emailChip"><span>✓</span><span id="emailChipText"></span></div>
+
+  <div class="chat-footer">
+    <form class="input-form" id="chatForm">
+      <label class="sr-only" for="userInput" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Respuesta</label>
+      <textarea id="userInput" class="chat-input" rows="1" autocomplete="off" required placeholder="Escribí tu respuesta acá..."></textarea>
+      <button type="submit" class="send-btn" id="sendBtn">Enviar</button>
+    </form>
+
+    <div class="decision-box" id="decisionBox">
+      <div class="decision-title" id="decisionTitle"></div>
+      <div class="decision-buttons">
+        <button type="button" class="btn-interested" id="btnYes" onclick="handleFinalDecision('INTERESADO')">Estoy interesado ✨</button>
+        <button type="button" class="btn-not-interested" id="btnNo" onclick="handleFinalDecision('NO_INTERESADO')">No me interesa adquirir un bot</button>
+      </div>
+    </div>
+
+    <div class="final-feedback" id="finalFeedback"></div>
+
+    <div class="confirm-bar" id="confirmBar">
+      <span id="confirmText"></span>
+      <div class="confirm-actions">
+        <button type="button" class="c-no" id="confirmNo" onclick="closeRestart()"></button>
+        <button type="button" class="c-yes" id="confirmYes" onclick="doRestart()"></button>
+      </div>
+    </div>
+
+    <p class="footer-note" id="footerNote"></p>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================
+   CONFIG
+   ============================================================ */
+const STORAGE_KEY   = "mefdet_visitor";
+const FUNCTION_URL  = "/.netlify/functions/talker";
+const MAX_MESSAGES  = 12;
+const SUPPORTED     = ["es", "en", "pt"];
+const COOKIE_DAYS   = 365;
+
+/* ============================================================
+   UI TEXTS
+   ============================================================ */
+const uiTexts = {
+  es: {
+    subtitle: "Asistente de bots a medida",
+    back: "← Volver", restart: "Reiniciar",
+    placeholder: "Escribí tu respuesta acá...", send: "Enviar",
+    decisionTitle: "Última cosa: ¿lo armamos para tu negocio?",
+    btnYes: "Estoy interesado ✨", btnNo: "No me interesa adquirir un bot",
+    userYesMsg: "Sí, estoy interesado en que se arme un bot con todo lo que dije.",
+    userNoMsg: "No estoy interesado en adquirir un bot.",
+    doneYes: "¡Genial! Ya enviamos toda la información de tu negocio a nuestro equipo. Te escribiremos por correo dentro de 2 días hábiles.",
+    doneNo: "¡Gracias por tu tiempo! No te vamos a escribir. Si algún día necesitás automatizar tu negocio, acá estaremos.",
+    doneDiscard: "Conversación finalizada. ¡Gracias por visitar Mefdet!",
+    connError: "Hubo un problema de conexión y tu mensaje no se envió.",
+    retry: "Reintentar", sending: "Enviando…",
+    emailSaved: "Email guardado: ",
+    footerNote: "Tus respuestas se guardan en este dispositivo. Solo te escribimos si lo pedís.",
+    confirmText: "¿Borrar esta conversación y empezar de nuevo?",
+    confirmYes: "Borrar", confirmNo: "Conservar",
+    restarted: "Conversación reiniciada", langChanged: "Idioma cambiado a español",
+    backHome: "Volver al inicio", reportError: "No pudimos registrar tu respuesta. Escribinos a GoldenTreeSoftware@protonmail.com."
+  },
+  en: {
+    subtitle: "Custom AI bot assistant",
+    back: "← Back", restart: "Restart",
+    placeholder: "Type your answer here...", send: "Send",
+    decisionTitle: "One last thing: shall we build it for your business?",
+    btnYes: "I am interested ✨", btnNo: "I am not interested in a bot",
+    userYesMsg: "Yes, I am interested in building a bot with everything I mentioned.",
+    userNoMsg: "I am not interested in getting a bot.",
+    doneYes: "Great! Your business details are with our team. We will email you within 2 business days.",
+    doneNo: "Thanks for your time! We will not email you. Whenever you need to automate your business, we will be here.",
+    doneDiscard: "Conversation ended. Thanks for visiting Mefdet!",
+    connError: "There was a connection problem and your message was not sent.",
+    retry: "Try again", sending: "Sending…",
+    emailSaved: "Email saved: ",
+    footerNote: "Your answers are stored on this device. We only email you if you ask us to.",
+    confirmText: "Clear this conversation and start over?",
+    confirmYes: "Clear", confirmNo: "Keep",
+    restarted: "Conversation restarted", langChanged: "Language switched to English",
+    backHome: "Back to home", reportError: "We could not register your answer. Email us at GoldenTreeSoftware@protonmail.com."
+  },
+  pt: {
+    subtitle: "Assistente de bots sob medida",
+    back: "← Voltar", restart: "Recomeçar",
+    placeholder: "Digite sua resposta aqui...", send: "Enviar",
+    decisionTitle: "Última coisa: vamos criar para o seu negócio?",
+    btnYes: "Estou interessado ✨", btnNo: "Não tenho interesse em adquirir um bot",
+    userYesMsg: "Sim, estou interessado em criar um bot com tudo o que eu disse.",
+    userNoMsg: "Não estou interessado em adquirir um bot.",
+    doneYes: "Perfeito! Os dados do seu negócio já estão com nossa equipe. Enviaremos um e-mail em até 2 dias úteis.",
+    doneNo: "Obrigado pelo seu tempo! Não vamos enviar e-mails. Se precisar automatizar seu negócio no futuro, estaremos por aqui.",
+    doneDiscard: "Conversa encerrada. Obrigado por visitar a Mefdet!",
+    connError: "Houve um problema de conexão e sua mensagem não foi enviada.",
+    retry: "Tentar de novo", sending: "Enviando…",
+    emailSaved: "E-mail salvo: ",
+    footerNote: "Suas respostas ficam neste dispositivo. Só enviamos e-mail se você pedir.",
+    confirmText: "Apagar esta conversa e começar de novo?",
+    confirmYes: "Apagar", confirmNo: "Manter",
+    restarted: "Conversa reiniciada", langChanged: "Idioma alterado para português",
+    backHome: "Voltar ao início", reportError: "Não conseguimos registrar sua resposta. Escreva para GoldenTreeSoftware@protonmail.com."
+  }
+};
+
+/* ============================================================
+   COOKIES + IDENTIDAD (compartidas con index.html)
+   ============================================================ */
+function writeCookie(name, value, days) {
+  try {
+    var exp = new Date(Date.now() + days * 86400000).toUTCString();
+    document.cookie = name + "=" + encodeURIComponent(value) + ";expires=" + exp + ";path=/;SameSite=Lax";
+  } catch (e) {}
+}
+function readCookie(name) {
+  try {
+    var parts = document.cookie ? document.cookie.split("; ") : [];
+    for (var i = 0; i < parts.length; i++) {
+      var idx = parts[i].indexOf("=");
+      if (idx > -1 && parts[i].slice(0, idx) === name) return decodeURIComponent(parts[i].slice(idx + 1));
+    }
+  } catch (e) {}
+  return null;
+}
+function newId() {
+  return "mf_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 9);
+}
+function detectBrowserLang() {
+  var nav = (navigator.languages && navigator.languages[0]) || navigator.language || "en";
+  var s = String(nav).slice(0, 2).toLowerCase();
+  return SUPPORTED.indexOf(s) > -1 ? s : "en";
+}
+/* El index guarda {id, lang} en la cookie mefdet_visitor.
+   Acá el mismo nombre en localStorage guarda la sesión completa. */
+function readIdentity() {
+  var id = null, lang = null;
+  var raw = readCookie(STORAGE_KEY);
+  if (raw) { try { var c = JSON.parse(raw); if (c && c.id) id = c.id; if (c && c.lang) lang = c.lang; } catch (e) {} }
+  if (!id) id = readCookie("mefdet_uid");
+  if (!lang) lang = readCookie("mefdet_lang");
+  if (!lang) { try { lang = localStorage.getItem("mefdet_lang"); } catch (e) {} }
+  var urlLang = new URLSearchParams(window.location.search).get("lang");
+  if (urlLang && SUPPORTED.indexOf(urlLang) > -1) lang = urlLang;
+  if (!lang || SUPPORTED.indexOf(lang) === -1) lang = detectBrowserLang();
+  return { id: id || newId(), lang: lang };
+}
+function syncIdentityCookies(state) {
+  var identity = JSON.stringify({ id: state.id, lang: state.lang, updated: new Date().toISOString() });
+  writeCookie(STORAGE_KEY, identity, COOKIE_DAYS);
+  writeCookie("mefdet_uid", state.id, COOKIE_DAYS);
+  writeCookie("mefdet_lang", state.lang, COOKIE_DAYS);
+  try { localStorage.setItem("mefdet_lang", state.lang); } catch (e) {}
+}
+
+/* ============================================================
+   ESTADO — un solo objeto en localStorage
+   ============================================================ */
+function freshState(identity) {
+  return {
+    id: identity.id,
+    mefdet_new: true,
+    message_number: 0,
+    email: "unknown",
+    phone: "unknown",
+    lang: identity.lang,
+    finished: false,
+    discarded: false,
+    sent: false,
+    abandonReported: false,
+    finalChoice: null,
+    startedAt: new Date().toISOString(),
+    history: []
+  };
+}
+function getVisitorState() {
+  var identity = readIdentity();
+  var raw = null;
+  try { raw = localStorage.getItem(STORAGE_KEY); } catch (e) {}
+  if (raw) {
+    try {
+      var p = JSON.parse(raw);
+      if (p && Array.isArray(p.history)) {
+        var s = Object.assign(freshState(identity), p);
+        s.id = p.id || identity.id;
+        if (!p.lang || SUPPORTED.indexOf(p.lang) === -1) s.lang = identity.lang;
+        if (typeof s.abandonReported !== "boolean") s.abandonReported = false;
+        return s;
+      }
+    } catch (e) {}
+  }
+  var st = freshState(identity);
+  saveVisitorState(st);
+  return st;
+}
+function saveVisitorState(state) {
+  state.updatedAt = new Date().toISOString();
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  syncIdentityCookies(state);
+  updateCounterUI(state);
+  updateEmailChip(state);
+}
+
+/* ============================================================
+   UI
+   ============================================================ */
+function T(state) { return uiTexts[state.lang] || uiTexts.es; }
+
+function updateCounterUI(state) {
+  document.getElementById("turnCounter").textContent = state.message_number + " / " + MAX_MESSAGES;
+  var pct = Math.min(100, (state.message_number / MAX_MESSAGES) * 100);
+  document.getElementById("progressFill").style.width = pct + "%";
+}
+function updateEmailChip(state) {
+  var chip = document.getElementById("emailChip");
+  if (state.email && state.email !== "unknown") {
+    document.getElementById("emailChipText").textContent = T(state).emailSaved + state.email;
+    chip.classList.add("show");
+  } else {
+    chip.classList.remove("show");
+  }
+}
+function setStatus(state, mode) {
+  var dot = document.getElementById("statusDot");
+  dot.classList.remove("busy", "done");
+  if (mode === "busy") dot.classList.add("busy");
+  else if (state.finished) dot.classList.add("done");
+}
+function applyUITranslations(lang) {
+  var t = uiTexts[lang] || uiTexts.es;
+  document.documentElement.lang = lang;
+  document.getElementById("uiSubtitle").textContent = t.subtitle;
+  document.getElementById("uiBack").textContent = t.back;
+  document.getElementById("uiRestart").textContent = t.restart;
+  document.getElementById("userInput").placeholder = t.placeholder;
+  document.getElementById("sendBtn").textContent = t.send;
+  document.getElementById("btnYes").textContent = t.btnYes;
+  document.getElementById("btnNo").textContent = t.btnNo;
+  document.getElementById("decisionTitle").textContent = t.decisionTitle;
+  document.getElementById("footerNote").textContent = t.footerNote;
+  document.getElementById("confirmText").textContent = t.confirmText;
+  document.getElementById("confirmYes").textContent = t.confirmYes;
+  document.getElementById("confirmNo").textContent = t.confirmNo;
+  document.querySelectorAll(".lang-btn").forEach(function (b) {
+    b.classList.toggle("active", b.getAttribute("data-lang") === lang);
+  });
+}
+function scrollDown() {
+  var area = document.getElementById("messagesArea");
+  requestAnimationFrame(function () { area.scrollTop = area.scrollHeight; });
+}
+function timeLabel(ts) {
+  try { return new Date(ts).toLocaleTimeString(document.documentElement.lang || "es", { hour: "2-digit", minute: "2-digit" }); }
+  catch (e) { return ""; }
+}
+function appendMessageBubble(role, text, ts, isError) {
+  var area = document.getElementById("messagesArea");
+  var row = document.createElement("div");
+  row.className = "msg-row " + (role === "user" ? "user" : "assistant") + (isError ? " msg-error" : "");
+  var bubble = document.createElement("div");
+  bubble.className = "msg-bubble " + (role === "user" ? "msg-user" : "msg-assistant");
+  bubble.textContent = text;
+  row.appendChild(bubble);
+  var time = document.createElement("div");
+  time.className = "msg-time";
+  time.textContent = timeLabel(ts || Date.now());
+  row.appendChild(time);
+  area.appendChild(row);
+  scrollDown();
+  return row;
+}
+function setLoading(isLoading) {
+  document.getElementById("typingIndicator").classList.toggle("show", isLoading);
+  document.getElementById("userInput").disabled = isLoading;
+  document.getElementById("sendBtn").disabled = isLoading;
+  setStatus(getVisitorState(), isLoading ? "busy" : "idle");
+  scrollDown();
+}
+function showEndState(state) {
+  var t = T(state);
+  document.getElementById("chatForm").style.display = "none";
+  document.getElementById("footerNote").style.display = "none";
+  var box = document.getElementById("decisionBox");
+  var fb = document.getElementById("finalFeedback");
+  fb.className = "final-feedback";
+  if (state.discarded) {
+    box.style.display = "none";
+    fb.textContent = t.doneDiscard;
+    fb.classList.add("no");
+    fb.style.display = "block";
+  } else if (state.sent && state.finalChoice) {
+    box.style.display = "none";
+    fb.textContent = state.finalChoice === "INTERESADO" ? t.doneYes : t.doneNo;
+    fb.classList.add(state.finalChoice === "INTERESADO" ? "yes" : "no");
+    var link = document.createElement("a");
+    link.className = "again";
+    link.href = "./index.html";
+    link.textContent = t.backHome;
+    fb.appendChild(document.createElement("br"));
+    fb.appendChild(link);
+    fb.style.display = "block";
+  } else {
+    fb.style.display = "none";
+    box.style.display = "flex";
+  }
+  setStatus(state, "idle");
+}
+var toastTimer = null;
+function toast(msg) {
+  var el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { el.classList.remove("show"); }, 2600);
+}
+
+/* ============================================================
+   EMAIL — captura local además de la del servidor
+   ============================================================ */
+function extractEmail(text) {
+  var m = String(text || "").match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+  return m ? m[0].toLowerCase() : null;
+}
+
+/* ============================================================
+   LLAMADA A /.netlify/functions/talker
+   ============================================================ */
+var lastFailedText = null;
+var initStarted = false;
+
+async function callTalker(userText) {
+  var state = getVisitorState();
+  var t = T(state);
+  lastFailedText = null;
+  setLoading(true);
+
+  try {
+    var res = await fetch(FUNCTION_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        action: "chat",
+        message: userText,
+        message_number: state.message_number,
+        lang: state.lang,
+        history: state.history,
+        visitor_id: state.id,
+        email: state.email
+      })
+    });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    var data = await res.json();
+    if (!data || typeof data.respuesta !== "string") throw new Error("Respuesta inválida");
+
+    if (userText !== "INIT") {
+      state.history.push({ role: "user", content: userText });
+      var found = extractEmail(userText);
+      if (found) state.email = found;
+    }
+    state.history.push({ role: "assistant", content: data.respuesta });
+    appendMessageBubble("assistant", data.respuesta, Date.now());
+
+    state.mefdet_new = false;
+    state.message_number += 1;
+    if (data.email_detectado && data.email_detectado !== "unknown") state.email = data.email_detectado;
+    if (data.telefono_detectado && data.telefono_detectado !== "unknown") state.phone = data.telefono_detectado;
+    if (data.finalizado === true || state.message_number >= MAX_MESSAGES) {
+      state.finished = true;
+      state.discarded = Boolean(data.descarte);
+      state.finishedAt = new Date().toISOString();
+    }
+    saveVisitorState(state);
+
+    if (state.finished) {
+      showEndState(state);
+      if (state.discarded && !state.sent) {
+        state.sent = true;
+        saveVisitorState(state);
+        sendReportToServer(state, "DESCARTADO_VAGO", false);
+      }
+    }
+  } catch (err) {
+    console.error(err);
+    var row = appendMessageBubble("assistant", t.connError, Date.now(), true);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "retry-btn";
+    btn.textContent = t.retry;
+    btn.addEventListener("click", function () {
+      row.remove();
+      callTalker(userText);
+    });
+    row.appendChild(btn);
+    if (userText !== "INIT") {
+      lastFailedText = userText;
+      document.getElementById("userInput").value = userText;
+      autoGrow();
+    } else {
+      initStarted = false;
+    }
+  } finally {
+    setLoading(false);
+    var st = getVisitorState();
+    if (!st.finished) document.getElementById("userInput").focus();
+  }
+}
+
+/* ============================================================
+   REPORTES (Web3Forms vive dentro de talker.js)
+   ============================================================ */
+async function sendReportToServer(state, status, useBeacon) {
+  var payload = JSON.stringify({ action: "send_report", status: status, session: state });
+  if (useBeacon && navigator.sendBeacon) {
+    try {
+      var blob = new Blob([payload], { type: "application/json" });
+      if (navigator.sendBeacon(FUNCTION_URL, blob)) return true;
+    } catch (e) {}
+  }
+  try {
+    var res = await fetch(FUNCTION_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: payload,
+      keepalive: true
+    });
+    return res.ok;
+  } catch (e) {
+    console.error("Error enviando reporte:", e);
+    return false;
+  }
+}
+
+async function handleFinalDecision(choice) {
+  var state = getVisitorState();
+  if (state.sent && state.finalChoice) return;
+  var t = T(state);
+  var msg = choice === "INTERESADO" ? t.userYesMsg : t.userNoMsg;
+
+  document.getElementById("btnYes").disabled = true;
+  document.getElementById("btnNo").disabled = true;
+
+  appendMessageBubble("user", msg, Date.now());
+  state.history.push({ role: "user", content: msg });
+  state.finalChoice = choice;
+  state.sent = true;
+  state.decidedAt = new Date().toISOString();
+  saveVisitorState(state);
+  showEndState(state);
+
+  var ok = await sendReportToServer(state, choice, false);
+  if (!ok) {
+    state.sent = false;
+    state.finalChoice = null;
+    saveVisitorState(state);
+    document.getElementById("btnYes").disabled = false;
+    document.getElementById("btnNo").disabled = false;
+    showEndState(state);
+    appendMessageBubble("assistant", t.reportError, Date.now(), true);
+  }
+}
+
+/* Abandono: se marca aparte de `sent` para no bloquear el cierre real */
+function reportAbandon() {
+  var state = getVisitorState();
+  if (state.sent || state.abandonReported || state.finished) return;
+  if (state.message_number < 2) return;
+  state.abandonReported = true;
+  saveVisitorState(state);
+  sendReportToServer(state, "INCONCLUSO_ABANDONO", true);
+}
+window.addEventListener("visibilitychange", function () {
+  if (document.visibilityState === "hidden") reportAbandon();
+});
+window.addEventListener("pagehide", reportAbandon);
+
+/* ============================================================
+   REINICIAR
+   ============================================================ */
+function askRestart() {
+  document.getElementById("confirmBar").classList.add("show");
+  document.getElementById("confirmNo").focus();
+}
+function closeRestart() {
+  document.getElementById("confirmBar").classList.remove("show");
+}
+function doRestart() {
+  closeRestart();
+  var old = getVisitorState();
+  var st = freshState({ id: old.id, lang: old.lang });
+  saveVisitorState(st);
+  initStarted = false;
+  document.getElementById("messagesArea").textContent = "";
+  document.getElementById("finalFeedback").style.display = "none";
+  document.getElementById("decisionBox").style.display = "none";
+  document.getElementById("chatForm").style.display = "flex";
+  document.getElementById("footerNote").style.display = "block";
+  document.getElementById("btnYes").disabled = false;
+  document.getElementById("btnNo").disabled = false;
+  document.getElementById("userInput").value = "";
+  autoGrow();
+  applyUITranslations(st.lang);
+  setStatus(st, "idle");
+  toast(T(st).restarted);
+  startConversation();
+}
+
+/* ============================================================
+   IDIOMA
+   ============================================================ */
+function setChatLanguage(lang) {
+  if (SUPPORTED.indexOf(lang) === -1) return;
+  var state = getVisitorState();
+  if (state.lang === lang) return;
+  state.lang = lang;
+  saveVisitorState(state);
+  applyUITranslations(lang);
+  if (state.finished) showEndState(state);
+  toast(T(state).langChanged);
+}
+
+/* ============================================================
+   INPUT
+   ============================================================ */
+function autoGrow() {
+  var input = document.getElementById("userInput");
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 120) + "px";
+}
+document.getElementById("userInput").addEventListener("input", autoGrow);
+document.getElementById("userInput").addEventListener("keydown", function (e) {
+  if (e.key === "Enter" && !e.shiftKey) {
+    e.preventDefault();
+    document.getElementById("chatForm").requestSubmit();
+  }
+});
+document.getElementById("chatForm").addEventListener("submit", async function (e) {
+  e.preventDefault();
+  var state = getVisitorState();
+  if (state.finished) return;
+  var input = document.getElementById("userInput");
+  var text = input.value.trim();
+  if (!text) return;
+  input.value = "";
+  autoGrow();
+  appendMessageBubble("user", text, Date.now());
+  await callTalker(text);
+});
+document.addEventListener("keydown", function (e) {
+  if (e.key === "Escape") closeRestart();
+});
+
+/* ============================================================
+   INIT
+   ============================================================ */
+function startConversation() {
+  var state = getVisitorState();
+  if (state.history.length > 0 || initStarted) return;
+  initStarted = true;
+  callTalker("INIT");
+}
+document.addEventListener("DOMContentLoaded", function () {
+  var state = getVisitorState();
+  applyUITranslations(state.lang);
+  updateCounterUI(state);
+  updateEmailChip(state);
+  autoGrow();
+
+  if (state.history.length > 0) {
+    state.history.forEach(function (m) {
+      appendMessageBubble(m.role, m.content, m.ts || state.startedAt);
+    });
+    if (state.finished) showEndState(state);
+    else document.getElementById("userInput").focus();
+    setStatus(state, "idle");
+  } else {
+    startConversation();
+  }
+});
+</script>
+</body>
+</html>

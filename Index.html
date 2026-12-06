@@ -1,0 +1,1081 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mefdet — A little magic. A lot more time.</title>
+<style>
+:root {
+--mefdet-dark: #0B3B59;    /* Azul profundo del texto del logo */
+--mefdet-primary: #15699A; /* Azul cerúleo de la gata */
+--mefdet-gold: #F5C52C;    /* Amarillo dorado de la varita */
+--mefdet-gold-hover: #e0b01b;
+--bg-light: #f8fafc;
+--text-main: #1e293b;
+}
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+}
+html {
+scroll-behavior: smooth;
+font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+body {
+background-color: var(--bg-light);
+color: var(--text-main);
+line-height: 1.5;
+}
+body.modal-open { overflow: hidden; }
+section[id] { scroll-margin-top: 96px; }
+/* ==================== PARTE 1: HEADER ==================== */
+.site-header {
+position: sticky;
+top: 0;
+z-index: 100;
+background-color: var(--mefdet-dark);
+color: #ffffff;
+border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+}
+.header-container {
+max-width: 1100px;
+margin: 0 auto;
+padding: 12px 20px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 16px;
+flex-wrap: wrap;
+}
+/* Logo + Nombre + Lema */
+.brand {
+display: flex;
+align-items: center;
+gap: 12px;
+text-decoration: none;
+color: #ffffff;
+}
+.logo-box {
+width: 46px;
+height: 46px;
+background-color: #ffffff;
+border-radius: 12px;
+padding: 4px;
+display: flex;
+align-items: center;
+justify-content: center;
+flex-shrink: 0;
+}
+.logo-box img {
+width: 100%;
+height: 100%;
+object-fit: contain;
+}
+.brand-title {
+display: block;
+font-size: 1.25rem;
+font-weight: 800;
+letter-spacing: 1px;
+line-height: 1.1;
+}
+.brand-tagline {
+display: block;
+font-size: 0.78rem;
+color: #bae6fd;
+margin-top: 2px;
+}
+/* Navegación + Selector de Idiomas */
+.header-actions {
+display: flex;
+align-items: center;
+gap: 24px;
+}
+.nav-links {
+display: flex;
+align-items: center;
+gap: 22px;
+}
+.nav-links a {
+color: #e0f2fe;
+text-decoration: none;
+font-size: 0.95rem;
+font-weight: 500;
+transition: color 0.2s ease;
+}
+.nav-links a:hover {
+color: var(--mefdet-gold);
+}
+.lang-switcher {
+display: flex;
+align-items: center;
+gap: 4px;
+background-color: rgba(255, 255, 255, 0.12);
+border-radius: 8px;
+padding: 3px;
+}
+.lang-btn {
+border: none;
+background: transparent;
+color: #ffffff;
+font-size: 0.75rem;
+font-weight: 700;
+padding: 5px 10px;
+border-radius: 6px;
+cursor: pointer;
+transition: all 0.2s ease;
+}
+.lang-btn:hover {
+color: var(--mefdet-gold);
+}
+.lang-btn.active {
+background-color: var(--mefdet-gold);
+color: var(--mefdet-dark);
+}
+/* Adaptación limpia para celulares sin duplicar elementos */
+@media (max-width: 680px) {
+.header-container {
+justify-content: space-between;
+}
+.header-actions {
+width: 100%;
+justify-content: space-between;
+padding-top: 10px;
+border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+.nav-links {
+gap: 16px;
+}
+.nav-links a {
+font-size: 0.88rem;
+}
+}
+/*hero*/
+/* ==================== PARTE 2A: HERO & MODAL BÁSICO ==================== */
+.hero-section {
+background: linear-gradient(135deg, var(--mefdet-dark) 0%, var(--mefdet-primary) 100%);
+color: #ffffff;
+padding: 72px 20px 84px;
+text-align: center;
+}
+.hero-container {
+max-width: 780px;
+margin: 0 auto;
+}
+.hero-badge {
+display: inline-block;
+background-color: rgba(255, 255, 255, 0.14);
+color: #e0f2fe;
+font-size: 0.85rem;
+font-weight: 600;
+padding: 6px 14px;
+border-radius: 999px;
+margin-bottom: 20px;
+border: 1px solid rgba(255, 255, 255, 0.2);
+}
+.hero-title {
+font-size: clamp(2rem, 4.5vw, 3rem);
+font-weight: 800;
+line-height: 1.15;
+margin-bottom: 18px;
+letter-spacing: -0.5px;
+}
+.hero-subtitle {
+font-size: 1.12rem;
+color: #e0f2fe;
+max-width: 620px;
+margin: 0 auto 34px;
+line-height: 1.6;
+}
+.hero-buttons {
+display: flex;
+flex-wrap: wrap;
+justify-content: center;
+gap: 16px;
+margin-bottom: 24px;
+}
+.btn-primary-gold {
+background-color: var(--mefdet-gold);
+color: var(--mefdet-dark);
+border: none;
+font-size: 1.05rem;
+font-weight: 800;
+padding: 15px 28px;
+border-radius: 12px;
+cursor: pointer;
+box-shadow: 0 4px 14px rgba(245, 197, 44, 0.35);
+transition: transform 0.15s ease, background-color 0.2s ease;
+}
+.btn-primary-gold:hover {
+background-color: var(--mefdet-gold-hover);
+transform: translateY(-2px);
+}
+.btn-primary-gold:disabled {
+opacity: 0.65;
+cursor: wait;
+transform: none;
+}
+.btn-secondary-outline {
+background-color: rgba(255, 255, 255, 0.08);
+color: #ffffff;
+border: 1.5px solid rgba(255, 255, 255, 0.45);
+font-size: 1rem;
+font-weight: 600;
+padding: 15px 24px;
+border-radius: 12px;
+cursor: pointer;
+transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+.btn-secondary-outline:hover {
+background-color: rgba(255, 255, 255, 0.18);
+border-color: #ffffff;
+}
+.hero-trust {
+font-size: 0.85rem;
+color: #bae6fd;
+}
+/* Estilos del Modal */
+.modal-backdrop {
+display: none;
+position: fixed;
+inset: 0;
+z-index: 200;
+background-color: rgba(11, 59, 89, 0.72);
+backdrop-filter: blur(3px);
+align-items: center;
+justify-content: center;
+padding: 16px;
+}
+.modal-backdrop.open {
+display: flex;
+}
+.modal-card {
+background-color: #ffffff;
+color: var(--text-main);
+width: 100%;
+max-width: 520px;
+border-radius: 16px;
+box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+overflow: hidden;
+animation: modalPop 0.2s ease-out;
+}
+.modal-card.wide { max-width: 660px; }
+@keyframes modalPop {
+from { opacity: 0; transform: scale(0.96); }
+to { opacity: 1; transform: scale(1); }
+}
+.modal-header {
+background-color: var(--mefdet-dark);
+color: #ffffff;
+padding: 18px 22px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+}
+.modal-header h3 {
+font-size: 1.15rem;
+font-weight: 700;
+}
+.modal-close {
+background: transparent;
+border: none;
+color: #bae6fd;
+font-size: 1.5rem;
+line-height: 1;
+cursor: pointer;
+padding: 0 4px;
+}
+.modal-close:hover {
+color: #ffffff;
+}
+.modal-body {
+padding: 22px;
+max-height: 82vh;
+overflow-y: auto;
+scrollbar-width: thin;
+scrollbar-color: var(--mefdet-primary) #eef2f7;
+}
+.modal-body::-webkit-scrollbar { width: 10px; }
+.modal-body::-webkit-scrollbar-track { background: #eef2f7; }
+.modal-body::-webkit-scrollbar-thumb {
+background: var(--mefdet-primary);
+border-radius: 99px;
+border: 2px solid #eef2f7;
+}
+.modal-body::-webkit-scrollbar-thumb:hover { background: var(--mefdet-dark); }
+.feature-checklist {
+list-style: none;
+background-color: #f1f5f9;
+border-radius: 12px;
+padding: 14px 16px;
+margin: 12px 0 18px;
+}
+.feature-checklist li {
+display: flex;
+align-items: flex-start;
+gap: 10px;
+font-size: 0.94rem;
+margin-bottom: 8px;
+}
+.feature-checklist li:last-child {
+margin-bottom: 0;
+}
+.check-icon {
+color: #16a34a;
+font-weight: 800;
+}
+.price-box {
+background-color: #fffbeb;
+border: 1px solid #fde68a;
+border-radius: 10px;
+padding: 12px 14px;
+margin-bottom: 18px;
+font-size: 0.9rem;
+}
+.price-box strong {
+color: var(--mefdet-dark);
+}
+.form-group {
+margin-bottom: 14px;
+}
+.form-group label {
+display: block;
+font-size: 0.88rem;
+font-weight: 600;
+margin-bottom: 5px;
+color: var(--mefdet-dark);
+}
+.form-control {
+width: 100%;
+padding: 10px 12px;
+border: 1.5px solid #cbd5e1;
+border-radius: 8px;
+font-size: 0.95rem;
+font-family: inherit;
+}
+.form-control:focus {
+outline: none;
+border-color: var(--mefdet-primary);
+}
+.platform-options {
+display: flex;
+gap: 12px;
+margin-top: 4px;
+}
+.platform-options label {
+display: flex;
+align-items: center;
+gap: 6px;
+font-weight: 500;
+cursor: pointer;
+}
+.modal-footer-note {
+font-size: 0.8rem;
+color: #64748b;
+margin-top: 10px;
+text-align: center;
+}
+.form-error {
+display: none;
+background-color: #fef2f2;
+border: 1px solid #fecaca;
+color: #991b1b;
+border-radius: 8px;
+padding: 10px 12px;
+font-size: 0.85rem;
+margin-top: 10px;
+}
+.form-error.show { display: block; }
+.form-error a { color: #991b1b; font-weight: 700; }
+.success-state {
+text-align: center;
+padding: 20px 10px;
+}
+/* Contenido legal dentro del modal */
+.legal-body h4 {
+font-size: 0.98rem;
+font-weight: 800;
+color: var(--mefdet-dark);
+margin: 16px 0 6px;
+}
+.legal-body h4:first-child { margin-top: 0; }
+.legal-body p {
+font-size: 0.92rem;
+color: #475569;
+margin-bottom: 8px;
+}
+.legal-body ul {
+margin: 0 0 10px 18px;
+}
+.legal-body li {
+font-size: 0.92rem;
+color: #475569;
+margin-bottom: 6px;
+}
+.legal-body a { color: var(--mefdet-primary); font-weight: 600; }
+.legal-updated {
+font-size: 0.78rem;
+color: #64748b;
+margin-top: 16px;
+padding-top: 12px;
+border-top: 1px solid #e2e8f0;
+}
+/* ==================== PARTE 3: FOOTER ==================== */
+.site-footer {
+background-color: var(--mefdet-dark);
+color: #e0f2fe;
+border-top: 3px solid var(--mefdet-gold);
+}
+.footer-container {
+max-width: 1100px;
+margin: 0 auto;
+padding: 40px 20px 26px;
+display: grid;
+grid-template-columns: 1.7fr 1fr 1fr 1fr;
+gap: 28px;
+}
+.footer-brand .brand { margin-bottom: 12px; }
+.footer-desc {
+font-size: 0.88rem;
+color: #bae6fd;
+max-width: 300px;
+margin-bottom: 12px;
+}
+.footer-mail {
+display: inline-block;
+color: var(--mefdet-gold);
+text-decoration: none;
+font-size: 0.9rem;
+font-weight: 700;
+}
+.footer-mail:hover { text-decoration: underline; }
+.footer-col h4 {
+font-size: 0.78rem;
+text-transform: uppercase;
+letter-spacing: 1.2px;
+color: var(--mefdet-gold);
+font-weight: 800;
+margin-bottom: 12px;
+}
+.footer-col ul { list-style: none; }
+.footer-col li { margin-bottom: 9px; }
+.footer-col a,
+.footer-link-btn {
+color: #bae6fd;
+text-decoration: none;
+font-size: 0.9rem;
+background: none;
+border: none;
+padding: 0;
+cursor: pointer;
+font-family: inherit;
+text-align: left;
+transition: color 0.2s ease;
+}
+.footer-col a:hover,
+.footer-link-btn:hover { color: var(--mefdet-gold); }
+.footer-bottom {
+border-top: 1px solid rgba(255, 255, 255, 0.12);
+}
+.footer-bottom-inner {
+max-width: 1100px;
+margin: 0 auto;
+padding: 14px 20px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+gap: 12px;
+flex-wrap: wrap;
+font-size: 0.82rem;
+color: #bae6fd;
+}
+.footer-note { color: #7dd3fc; }
+@media (max-width: 860px) {
+.footer-container { grid-template-columns: 1fr 1fr; gap: 26px; }
+.footer-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 520px) {
+.footer-container { grid-template-columns: 1fr; gap: 22px; padding: 32px 20px 20px; }
+.footer-bottom-inner { justify-content: flex-start; }
+}
+</style>
+</head>
+<body>
+<!-- ==================== PARTE 1: HEADER ==================== -->
+<!-- ==================== PARTE 1: HEADER ==================== -->
+<header class="site-header">
+  <div class="header-container">
+    <!-- Logo + Nombre + Lema -->
+    <a href="#" class="brand">
+      <div class="logo-box">
+        <img src="./images/logo.jpg" alt="Mefdet Logo" />
+      </div>
+      <div>
+        <span class="brand-title">MEFDET</span>
+        <span class="brand-tagline">A little magic. A lot more time.</span>
+      </div>
+    </a>
+
+    <!-- Solo selector de idioma -->
+    <div class="header-actions">
+      <div class="lang-switcher" role="group" aria-label="Language selector">
+        <button type="button" onclick="setLanguage('es')" data-lang="es" aria-pressed="false" class="lang-btn">ES</button>
+        <button type="button" onclick="setLanguage('en')" data-lang="en" aria-pressed="true" class="lang-btn active">EN</button>
+        <button type="button" onclick="setLanguage('pt')" data-lang="pt" aria-pressed="false" class="lang-btn">PT</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ==================== PARTE 2: HERO SECTION ==================== -->
+<section class="hero-section">
+<div class="hero-container">
+<span class="hero-badge" data-i18n="hero_badge">WhatsApp & Telegram desde tu celular</span>
+<h1 class="hero-title" data-i18n="hero_title">Tu negocio responde y vende solo, las 24 horas.</h1>
+<p class="hero-subtitle" data-i18n="hero_subtitle">
+Mostrá tu catálogo, atendé clientes, recibí reportes de ventas y extraé facturas sin paneles web complicados.
+</p>
+<div class="hero-buttons">
+<!-- Botón 1: Abre Modal Bot Básico -->
+<button type="button" onclick="openBasicModal()" class="btn-primary-gold" data-i18n="btn_basic">
+Pedir Bot Básico ✨
+</button>
+<!-- Botón 2: lleva al chat con IA (guarda idioma + id antes de salir) -->
+<button type="button" onclick="goToChat()" class="btn-secondary-outline" data-i18n="btn_custom">
+Necesito algo a medida (Chat IA)
+</button>
+</div>
+<p class="hero-trust" data-i18n="hero_trust">
+Sin registro · Listo en menos de 7 dias · Descuento lanzamiento para los primeros 5 clientes
+</p>
+</div>
+</section>
+<!-- ==================== MODAL: BOT BÁSICO ==================== -->
+<div id="basicModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+<div class="modal-card">
+<div class="modal-header">
+<h3 id="modalTitle" data-i18n="modal_title">Configurar Bot Básico</h3>
+<button type="button" onclick="closeBasicModal()" class="modal-close" data-i18n-aria="close_aria" aria-label="Cerrar">&times;</button>
+</div>
+<div class="modal-body">
+<!-- Vista del Formulario -->
+<div id="basicFormContainer">
+<p style="font-size: 0.93rem; color: #475569;" data-i18n="modal_intro">
+Este paquete incluye todo lo necesario para automatizar tu atención diaria desde el celular:
+</p>
+<ul class="feature-checklist">
+<li><span class="check-icon">✓</span> <span data-i18n="feat_1">Mostrar catálogo de mercancía y precios</span></li>
+<li><span class="check-icon">✓</span> <span data-i18n="feat_2">Atención al cliente y respuestas frecuentes 24/7</span></li>
+<li><span class="check-icon">✓</span> <span data-i18n="feat_3">Reporte automático de ventas al vendedor</span></li>
+<li><span class="check-icon">✓</span> <span data-i18n="feat_4">Extracción de datos de facturas</span></li>
+</ul>
+<div class="price-box">
+<div data-i18n="modal_price"><strong>Tarifa Lanzamiento (Primeros 5 cupos):</strong> Armado único + abono mensual de mantenimiento y hosting.</div>
+<div style="margin-top: 4px; font-size: 0.84rem; color: #78350f;" data-i18n="modal_payment">
+Pago inicial por adelantado vía <strong>Mercado Pago</strong> o <strong>PayPal</strong>.
+</div>
+</div>
+<form id="basicBotForm" onsubmit="submitBasicOrder(event)">
+<div class="form-group">
+<label data-i18n="label_platform">¿Dónde querés tu bot?</label>
+<div class="platform-options">
+<label><input type="checkbox" name="platform" value="WhatsApp" checked /> WhatsApp</label>
+<label><input type="checkbox" name="platform" value="Telegram" /> Telegram</label>
+</div>
+</div>
+<div class="form-group">
+<label for="clientEmail" data-i18n="label_email">Tu Email (obligatorio) *</label>
+<input type="email" id="clientEmail" class="form-control" required placeholder="tu@negocio.com" />
+</div>
+<div class="form-group">
+<label for="clientPhone" data-i18n="label_phone">WhatsApp o Telegram (opcional)</label>
+<input type="text" id="clientPhone" class="form-control" placeholder="+54 9 11... o @usuario" />
+</div>
+<button type="submit" id="submitBasicBtn" class="btn-primary-gold" style="width: 100%; margin-top: 6px;" data-i18n="btn_send_order">
+Solicitar guía y link de pago
+</button>
+<p class="modal-footer-note" data-i18n="modal_note">
+Te enviaremos a tu correo la guía rápida de conexión y el enlace de pago.
+</p>
+<p id="basicFormError" class="form-error" role="alert"></p>
+</form>
+</div>
+<!-- Vista de Confirmación al Enviar -->
+<div id="basicSuccessContainer" class="success-state" style="display: none;" aria-live="polite">
+<div style="font-size: 2.5rem; margin-bottom: 10px;">✨</div>
+<h4 style="font-size: 1.2rem; color: var(--mefdet-dark); margin-bottom: 8px;" data-i18n="success_title">
+¡Solicitud recibida!
+</h4>
+<p style="font-size: 0.95rem; color: #475569; margin-bottom: 20px;" data-i18n="success_desc">
+Revisá tu bandeja de entrada en las próximas horas: te enviaremos la guía de configuración y el enlace de pago por adelantado.
+</p>
+<button type="button" onclick="closeBasicModal()" class="btn-primary-gold" data-i18n="btn_close">
+Entendido
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- ==================== MODAL: LEGAL / ABOUT ==================== -->
+<div id="legalModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="legalTitle">
+<div class="modal-card wide">
+<div class="modal-header">
+<h3 id="legalTitle">Sobre nosotros</h3>
+<button type="button" onclick="closeLegalModal()" class="modal-close" data-i18n-aria="close_aria" aria-label="Cerrar">&times;</button>
+</div>
+<div class="modal-body">
+<div id="legalContent" class="legal-body"></div>
+<p class="legal-updated" data-i18n="legal_updated">Última actualización: diciembre de 2026</p>
+</div>
+</div>
+</div>
+<!-- ==================== PARTE 3: FOOTER ==================== -->
+<!-- ==================== PARTE 3: FOOTER ==================== -->
+<footer class="site-footer">
+  <div class="footer-container">
+    <div class="footer-brand">
+      <a href="#" class="brand">
+        <div class="logo-box">
+          <img src="./images/logo.jpg" alt="Mefdet Logo" />
+        </div>
+        <div>
+          <span class="brand-title">MEFDET</span>
+          <span class="brand-tagline">A little magic. A lot more time.</span>
+        </div>
+      </a>
+      <p class="footer-desc" data-i18n="footer_desc">Asistentes de WhatsApp a medida para pequeños negocios.</p>
+      <a class="footer-mail" href="mailto:GoldenTreeSoftware@protonmail.com">GoldenTreeSoftware@protonmail.com</a>
+    </div>
+    
+    <div class="footer-col">
+      <h4 data-i18n="footer_col_legal">Legal</h4>
+      <ul>
+        <li><a href="/tos.html" data-i18n="footer_terms">Términos y condiciones</a></li>
+        <li><a href="/data-deletion.html" data-i18n="footer_deletion">Eliminación de datos</a></li>
+      </ul>
+    </div>
+  </div>
+  
+  <div class="footer-bottom">
+    <div class="footer-bottom-inner">
+      <span id="footerCopy">© 2026 Mefdet.</span>
+      <span class="footer-note" data-i18n="footer_note">Tu idioma se guarda para el chat.</span>
+    </div>
+  </div>
+</footer>
+<!-- ==================== SCRIPTS ==================== -->
+<script>
+/* ============================================================
+   VISITANTE + IDIOMA
+   Cookie principal: mefdet_visitor = {"id":"mf_...","lang":"en"}
+   Además se escriben mefdet_uid y mefdet_lang, que son las que
+   lee la página del chat. Todo con path=/ para que se compartan.
+   ============================================================ */
+var VISITOR_COOKIE = 'mefdet_visitor';
+var COOKIE_DAYS = 365;
+var SUPPORTED = ['es', 'en', 'pt'];
+var DEFAULT_LANG = 'en';
+var CHAT_PAGE = 'chat.html';
+
+function writeCookie(name, value, days) {
+  try {
+    var exp = new Date(Date.now() + days * 86400000).toUTCString();
+    document.cookie = name + '=' + encodeURIComponent(value) + ';expires=' + exp + ';path=/;SameSite=Lax';
+  } catch (e) {}
+}
+function readCookie(name) {
+  try {
+    var parts = document.cookie ? document.cookie.split('; ') : [];
+    for (var i = 0; i < parts.length; i++) {
+      var idx = parts[i].indexOf('=');
+      if (idx > -1 && parts[i].slice(0, idx) === name) {
+        return decodeURIComponent(parts[i].slice(idx + 1));
+      }
+    }
+  } catch (e) {}
+  return null;
+}
+function newVisitorId() {
+  return 'mf_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+}
+function detectLanguage() {
+  var nav = (navigator.languages && navigator.languages[0]) || navigator.language || DEFAULT_LANG;
+  var short = String(nav).slice(0, 2).toLowerCase();
+  return SUPPORTED.indexOf(short) > -1 ? short : DEFAULT_LANG;
+}
+function getVisitor() {
+  var v = null;
+  var raw = readCookie(VISITOR_COOKIE);
+  if (raw) { try { v = JSON.parse(raw); } catch (e) { v = null; } }
+  if (!v || typeof v !== 'object' || !v.id) {
+    var stored = null;
+    try { stored = JSON.parse(localStorage.getItem(VISITOR_COOKIE) || 'null'); } catch (e) {}
+    v = {
+      id: (stored && stored.id) || readCookie('mefdet_uid') || newVisitorId(),
+      lang: null,
+      created: (stored && stored.created) || new Date().toISOString()
+    };
+  }
+  if (!v.lang || SUPPORTED.indexOf(v.lang) === -1) {
+    var saved = readCookie('mefdet_lang') || localStorage.getItem('mefdet_lang');
+    v.lang = SUPPORTED.indexOf(saved) > -1 ? saved : detectLanguage();
+  }
+  return v;
+}
+function saveVisitor(v) {
+  v.updated = new Date().toISOString();
+  var json = JSON.stringify(v);
+  writeCookie(VISITOR_COOKIE, json, COOKIE_DAYS);
+  writeCookie('mefdet_uid', v.id, COOKIE_DAYS);
+  writeCookie('mefdet_lang', v.lang, COOKIE_DAYS);
+  try {
+    localStorage.setItem(VISITOR_COOKIE, json);
+    localStorage.setItem('mefdet_lang', v.lang);
+  } catch (e) {}
+  return v;
+}
+var visitor = saveVisitor(getVisitor());
+
+/* ============================================================
+   TRADUCCIONES
+   ============================================================ */
+const translations = {
+es: {
+nav_how: "Cómo funciona",
+nav_pricing: "Precios",
+nav_faq: "Preguntas",
+hero_badge: "WhatsApp & Telegram desde tu celular",
+hero_title: "Tu negocio responde y vende solo, las 24 horas.",
+hero_subtitle: "Mostrá tu catálogo, atendé clientes, recibí reportes de ventas y extraé facturas sin paneles web complicados.",
+btn_basic: "Pedir Bot Básico ✨",
+btn_custom: "Necesito algo a medida (Chat IA)",
+hero_trust: "Sin registro · Listo en menos de 7 días · Descuento lanzamiento para los primeros 5 clientes",
+modal_title: "Configurar Bot Básico",
+modal_intro: "Este paquete incluye todo lo necesario para automatizar tu atención diaria desde el celular:",
+feat_1: "Mostrar catálogo de mercancía y precios",
+feat_2: "Atención al cliente y respuestas frecuentes 24/7",
+feat_3: "Reporte automático de ventas al vendedor",
+feat_4: "Extracción de datos de facturas",
+modal_price: "<strong>Tarifa Lanzamiento (Primeros 5 cupos):</strong> Armado único + abono mensual de mantenimiento y hosting.",
+modal_payment: "Pago inicial por adelantado vía <strong>Mercado Pago</strong> o <strong>PayPal</strong>.",
+label_platform: "¿Dónde querés tu bot?",
+label_email: "Tu Email (obligatorio) *",
+label_phone: "WhatsApp o Telegram (opcional)",
+btn_send_order: "Solicitar guía y link de pago",
+btn_sending: "Enviando…",
+modal_note: "Te enviaremos a tu correo la guía rápida de conexión y el enlace de pago.",
+success_title: "¡Solicitud recibida!",
+success_desc: "Revisá tu bandeja de entrada en las próximas horas: te enviaremos la guía de configuración y el enlace de pago por adelantado.",
+btn_close: "Entendido",
+close_aria: "Cerrar",
+ph_email: "tu@negocio.com",
+ph_phone: "+54 9 11... o @usuario",
+form_error: 'No pudimos enviar tu solicitud. Escribinos a <a href="mailto:hello@mefdet.com">hello@mefdet.com</a> y lo resolvemos.',
+footer_desc: "Asistentes de WhatsApp a medida para pequeños negocios.",
+footer_col_product: "Producto",
+footer_col_company: "Empresa",
+footer_col_legal: "Legal",
+footer_about: "Sobre nosotros",
+footer_terms: "Términos y condiciones",
+footer_privacy: "Privacidad",
+footer_deletion: "Eliminación de datos",
+footer_copy: "© {year} Mefdet. Todos los derechos reservados.",
+footer_note: "Tu idioma se guarda para el chat.",
+legal_updated: "Última actualización: diciembre de 2026",
+legal_about_title: "Sobre nosotros",
+legal_terms_title: "Términos y condiciones",
+legal_privacy_title: "Política de privacidad",
+legal_deletion_title: "Eliminación de datos",
+legal_about_body: '<h4>Quiénes somos</h4><p>Mefdet es un estudio pequeño que automatiza la atención de negocios chicos por WhatsApp: catálogo, preguntas frecuentes y stock, sin paneles complicados.</p><h4>Cómo trabajamos</h4><ul><li>Todo por escrito y sin reuniones: cuestionario, informe y video grabado.</li><li>El negocio conserva su número, su cuenta de Meta y sus datos.</li><li>Las funciones nuevas se presupuestan antes de tocarse.</li></ul><h4>Contacto</h4><p>Escribinos a <a href="mailto:hello@mefdet.com">hello@mefdet.com</a>. Respondemos por correo, no por teléfono.</p>',
+legal_terms_body: '<h4>Qué hacemos</h4><p>Mefdet configura asistentes de WhatsApp a medida para pequeños negocios. El alcance exacto se acuerda por escrito antes de empezar.</p><h4>Pagos</h4><ul><li>El 50% del armado se abona por adelantado; el resto, al entregar.</li><li>El abono mensual cubre hosting y mantenimiento y se paga por mes adelantado.</li><li>Las funciones avanzadas y las integraciones se cotizan aparte.</li></ul><h4>Cargos de terceros</h4><p>Los mensajes de Meta y las comisiones de la pasarela de pago se facturan a las cuentas del cliente. Mefdet no recibe ni intermedia el dinero de tus ventas.</p><h4>Entrega y cancelación</h4><p>La entrega es por escrito: cuestionario, informe y video grabado. No incluye llamadas en vivo. Podés cancelar el mantenimiento cuando quieras; el trabajo de armado ya realizado no se reembolsa.</p><h4>Tu responsabilidad</h4><p>El número, la cuenta de Meta y los datos del catálogo son tuyos. Sos responsable de cumplir las políticas de WhatsApp y las leyes aplicables a lo que vendés.</p>',
+legal_privacy_body: '<h4>Qué guardamos</h4><p>Tu email, el contacto que decidas dar, tu idioma y las respuestas del formulario o del chat.</p><h4>Para qué</h4><p>Para responder tu consulta, enviarte la guía de configuración y el enlace de pago, y mejorar el servicio. No te escribimos si pedís que no lo hagamos.</p><h4>Cookies</h4><p>Usamos una cookie propia, <strong>mefdet_visitor</strong>, con un identificador aleatorio y tu idioma. Sirve para que el chat te hable en el idioma que elegiste. No usamos cookies de publicidad.</p><h4>Con quién se comparte</h4><p>No vendemos datos. Solo usamos proveedores de correo y de pago para operar.</p><h4>Tus derechos</h4><p>Podés pedir una copia o el borrado de tus datos escribiendo a <a href="mailto:hello@mefdet.com">hello@mefdet.com</a>.</p>',
+legal_deletion_body: '<h4>Cómo pedir el borrado</h4><p>Escribí a <a href="mailto:hello@mefdet.com?subject=Eliminar%20mis%20datos">hello@mefdet.com</a> desde el email que registraste, con el asunto "Eliminar mis datos".</p><h4>Qué borramos y cuándo</h4><ul><li>Tus respuestas, tu email y los registros asociados, en un plazo máximo de 30 días.</li><li>Te confirmamos por correo cuando el borrado termina.</li></ul><h4>En tu dispositivo</h4><p>Podés borrar la cookie <strong>mefdet_visitor</strong> desde tu navegador en cualquier momento. El identificador es anónimo y no contiene tu nombre.</p><h4>Si conectaste WhatsApp o Meta</h4><p>La desconexión de la cuenta se hace desde tu propio portafolio de Meta Business. No conservamos acceso después de cancelar el servicio.</p>'
+},
+en: {
+nav_how: "How it works",
+nav_pricing: "Pricing",
+nav_faq: "FAQ",
+hero_badge: "WhatsApp & Telegram right from your phone",
+hero_title: "Your business replies and sells on autopilot, 24/7.",
+hero_subtitle: "Showcase your catalog, assist customers, get sales reports, and extract invoices without complex web dashboards.",
+btn_basic: "Order Basic Bot ✨",
+btn_custom: "I need a custom bot (AI Chat)",
+hero_trust: "No sign-up · Ready in under 7 days · Launch discount for the first 5 clients",
+modal_title: "Configure Basic Bot",
+modal_intro: "This package includes everything you need to automate your daily sales from your phone:",
+feat_1: "Display product catalog and prices",
+feat_2: "24/7 customer support and FAQ replies",
+feat_3: "Automated sales reports sent to the seller",
+feat_4: "Invoice data extraction",
+modal_price: "<strong>Launch Rate (First 5 spots):</strong> One-time setup + monthly hosting & maintenance fee.",
+modal_payment: "Upfront initial payment via <strong>PayPal</strong> or <strong>Mercado Pago</strong>.",
+label_platform: "Where do you want your bot?",
+label_email: "Your Email (required) *",
+label_phone: "WhatsApp or Telegram (optional)",
+btn_send_order: "Request setup guide & payment link",
+btn_sending: "Sending…",
+modal_note: "We will email you the quick connection guide and payment link.",
+success_title: "Request received!",
+success_desc: "Check your inbox shortly: we will send you the setup guide and upfront payment link.",
+btn_close: "Got it",
+close_aria: "Close",
+ph_email: "you@business.com",
+ph_phone: "+1 555... or @handle",
+form_error: 'We could not send your request. Email us at <a href="mailto:hello@mefdet.com">hello@mefdet.com</a> and we will sort it out.',
+footer_desc: "Custom WhatsApp assistants for small businesses.",
+footer_col_product: "Product",
+footer_col_company: "Company",
+footer_col_legal: "Legal",
+footer_about: "About us",
+footer_terms: "Terms & conditions",
+footer_privacy: "Privacy",
+footer_deletion: "Data deletion",
+footer_copy: "© {year} Mefdet. All rights reserved.",
+footer_note: "Your language is saved for the chat.",
+legal_updated: "Last updated: December 2026",
+legal_about_title: "About us",
+legal_terms_title: "Terms & conditions",
+legal_privacy_title: "Privacy policy",
+legal_deletion_title: "Data deletion",
+legal_about_body: '<h4>Who we are</h4><p>Mefdet is a small studio that automates customer service for small businesses on WhatsApp: catalog, frequent questions and stock, without complicated dashboards.</p><h4>How we work</h4><ul><li>Everything in writing, no meetings: questionnaire, written report and recorded video.</li><li>Your business keeps its number, its Meta account and its data.</li><li>New features are quoted before anything is touched.</li></ul><h4>Contact</h4><p>Email us at <a href="mailto:hello@mefdet.com">hello@mefdet.com</a>. We reply by email, not by phone.</p>',
+legal_terms_body: '<h4>What we do</h4><p>Mefdet builds custom WhatsApp assistants for small businesses. The exact scope is agreed in writing before work starts.</p><h4>Payments</h4><ul><li>50% of the setup fee is paid upfront; the rest on delivery.</li><li>The monthly fee covers hosting and maintenance and is paid one month in advance.</li><li>Advanced features and integrations are quoted separately.</li></ul><h4>Third-party charges</h4><p>Meta message fees and payment gateway commissions are billed to the client accounts. Mefdet never receives or handles your sales money.</p><h4>Delivery and cancellation</h4><p>Delivery is written: questionnaire, report and recorded video. No live calls are included. You can cancel maintenance at any time; setup work already performed is not refundable.</p><h4>Your responsibility</h4><p>The phone number, the Meta account and the catalog data belong to you. You are responsible for complying with WhatsApp policies and the laws that apply to what you sell.</p>',
+legal_privacy_body: '<h4>What we store</h4><p>Your email, any contact you choose to give us, your language, and your answers in the form or the chat.</p><h4>Why</h4><p>To answer your enquiry, send you the setup guide and the payment link, and improve the service. We do not email you if you ask us not to.</p><h4>Cookies</h4><p>We use one first-party cookie, <strong>mefdet_visitor</strong>, holding a random identifier and your language. It lets the chat speak the language you picked. We do not use advertising cookies.</p><h4>Who it is shared with</h4><p>We do not sell data. We only use email and payment providers to run the service.</p><h4>Your rights</h4><p>You can request a copy or the deletion of your data by writing to <a href="mailto:hello@mefdet.com">hello@mefdet.com</a>.</p>',
+legal_deletion_body: '<h4>How to request deletion</h4><p>Email <a href="mailto:hello@mefdet.com?subject=Delete%20my%20data">hello@mefdet.com</a> from the address you registered, with the subject "Delete my data".</p><h4>What we delete and when</h4><ul><li>Your answers, your email and associated records, within 30 days.</li><li>We confirm by email once the deletion is complete.</li></ul><h4>On your device</h4><p>You can clear the <strong>mefdet_visitor</strong> cookie in your browser at any time. The identifier is anonymous and does not contain your name.</p><h4>If you connected WhatsApp or Meta</h4><p>Disconnecting the account is done from your own Meta Business portfolio. We keep no access after the service is cancelled.</p>'
+},
+pt: {
+nav_how: "Como funciona",
+nav_pricing: "Preços",
+nav_faq: "Dúvidas",
+hero_badge: "WhatsApp e Telegram direto no seu celular",
+hero_title: "Seu negócio responde e vende sozinho, 24 horas por dia.",
+hero_subtitle: "Mostre seu catálogo, atenda clientes, receba relatórios de vendas e extraia notas fiscais sem painéis complicados.",
+btn_basic: "Pedir Bot Básico ✨",
+btn_custom: "Preciso de algo sob medida (Chat IA)",
+hero_trust: "Sem cadastro · Pronto em menos de 7 dias · Desconto de lançamento para os 5 primeiros clientes",
+modal_title: "Configurar Bot Básico",
+modal_intro: "Este pacote inclui tudo o que você precisa para automatizar seu atendimento diário pelo celular:",
+feat_1: "Exibir catálogo de produtos e preços",
+feat_2: "Atendimento ao cliente e respostas rápidas 24/7",
+feat_3: "Relatório automático de vendas para o vendedor",
+feat_4: "Extração de dados de faturas/notas",
+modal_price: "<strong>Tarifa de Lançamento (5 primeiras vagas):</strong> Configuração única + mensalidade de hospedagem e manutenção.",
+modal_payment: "Pagamento inicial antecipado via <strong>PayPal</strong> ou <strong>Mercado Pago</strong>.",
+label_platform: "Onde você quer seu bot?",
+label_email: "Seu E-mail (obrigatório) *",
+label_phone: "WhatsApp ou Telegram (opcional)",
+btn_send_order: "Solicitar guia e link de pagamento",
+btn_sending: "Enviando…",
+modal_note: "Enviaremos para o seu e-mail o guia rápido de conexão e o link de pagamento.",
+success_title: "Solicitação recebida!",
+success_desc: "Verifique sua caixa de entrada em breve: enviaremos o guia de configuração e o link de pagamento antecipado.",
+btn_close: "Entendi",
+close_aria: "Fechar",
+ph_email: "voce@negocio.com",
+ph_phone: "+55 11... ou @usuario",
+form_error: 'Não conseguimos enviar sua solicitação. Escreva para <a href="mailto:hello@mefdet.com">hello@mefdet.com</a> e resolvemos.',
+footer_desc: "Assistentes de WhatsApp sob medida para pequenos negócios.",
+footer_col_product: "Produto",
+footer_col_company: "Empresa",
+footer_col_legal: "Legal",
+footer_about: "Sobre nós",
+footer_terms: "Termos e condições",
+footer_privacy: "Privacidade",
+footer_deletion: "Exclusão de dados",
+footer_copy: "© {year} Mefdet. Todos os direitos reservados.",
+footer_note: "Seu idioma fica salvo para o chat.",
+legal_updated: "Última atualização: dezembro de 2026",
+legal_about_title: "Sobre nós",
+legal_terms_title: "Termos e condições",
+legal_privacy_title: "Política de privacidade",
+legal_deletion_title: "Exclusão de dados",
+legal_about_body: '<h4>Quem somos</h4><p>A Mefdet é um estúdio pequeno que automatiza o atendimento de pequenos negócios no WhatsApp: catálogo, perguntas frequentes e estoque, sem painéis complicados.</p><h4>Como trabalhamos</h4><ul><li>Tudo por escrito e sem reuniões: questionário, relatório e vídeo gravado.</li><li>O negócio mantém seu número, sua conta da Meta e seus dados.</li><li>Novas funções são orçadas antes de qualquer alteração.</li></ul><h4>Contato</h4><p>Escreva para <a href="mailto:hello@mefdet.com">hello@mefdet.com</a>. Respondemos por email, não por telefone.</p>',
+legal_terms_body: '<h4>O que fazemos</h4><p>A Mefdet configura assistentes de WhatsApp sob medida para pequenos negócios. O escopo exato é combinado por escrito antes de começar.</p><h4>Pagamentos</h4><ul><li>50% da configuração é pago antecipadamente; o restante, na entrega.</li><li>A mensalidade cobre hospedagem e manutenção e é paga por mês adiantado.</li><li>Funções avançadas e integrações são orçadas à parte.</li></ul><h4>Taxas de terceiros</h4><p>As mensagens da Meta e as comissões do gateway de pagamento são cobradas nas contas do cliente. A Mefdet não recebe nem intermedia o dinheiro das suas vendas.</p><h4>Entrega e cancelamento</h4><p>A entrega é por escrito: questionário, relatório e vídeo gravado. Não inclui chamadas ao vivo. Você pode cancelar a manutenção quando quiser; o trabalho de configuração já realizado não é reembolsável.</p><h4>Sua responsabilidade</h4><p>O número, a conta da Meta e os dados do catálogo são seus. Você é responsável por cumprir as políticas do WhatsApp e as leis aplicáveis ao que vende.</p>',
+legal_privacy_body: '<h4>O que guardamos</h4><p>Seu email, o contato que você decidir informar, seu idioma e as respostas do formulário ou do chat.</p><h4>Para quê</h4><p>Para responder sua consulta, enviar o guia de configuração e o link de pagamento, e melhorar o serviço. Não enviamos emails se você pedir para não enviar.</p><h4>Cookies</h4><p>Usamos um cookie próprio, <strong>mefdet_visitor</strong>, com um identificador aleatório e seu idioma. Ele serve para o chat falar no idioma que você escolheu. Não usamos cookies de publicidade.</p><h4>Com quem é compartilhado</h4><p>Não vendemos dados. Usamos apenas provedores de email e de pagamento para operar.</p><h4>Seus direitos</h4><p>Você pode pedir uma cópia ou a exclusão dos seus dados escrevendo para <a href="mailto:hello@mefdet.com">hello@mefdet.com</a>.</p>',
+legal_deletion_body: '<h4>Como pedir a exclusão</h4><p>Escreva para <a href="mailto:hello@mefdet.com?subject=Excluir%20meus%20dados">hello@mefdet.com</a> a partir do email que você cadastrou, com o assunto "Excluir meus dados".</p><h4>O que apagamos e quando</h4><ul><li>Suas respostas, seu email e os registros associados, em até 30 dias.</li><li>Confirmamos por email quando a exclusão termina.</li></ul><h4>No seu dispositivo</h4><p>Você pode apagar o cookie <strong>mefdet_visitor</strong> no seu navegador a qualquer momento. O identificador é anônimo e não contém seu nome.</p><h4>Se você conectou WhatsApp ou Meta</h4><p>A desconexão da conta é feita no seu próprio portfólio da Meta Business. Não mantemos acesso depois do cancelamento do serviço.</p>'
+}
+};
+
+/* ============================================================
+   IDIOMA
+   ============================================================ */
+var currentLegal = null;
+var lastFocused = null;
+
+function setLanguage(lang) {
+  if (SUPPORTED.indexOf(lang) === -1) return;
+  visitor.lang = lang;
+  saveVisitor(visitor);
+  document.documentElement.lang = lang;
+
+  var dict = translations[lang];
+  document.querySelectorAll('[data-i18n]').forEach(function (node) {
+    var key = node.getAttribute('data-i18n');
+    if (dict[key] != null) node.innerHTML = dict[key];
+  });
+  document.querySelectorAll('[data-i18n-aria]').forEach(function (node) {
+    var key = node.getAttribute('data-i18n-aria');
+    if (dict[key] != null) node.setAttribute('aria-label', dict[key]);
+  });
+
+  var email = document.getElementById('clientEmail');
+  var phone = document.getElementById('clientPhone');
+  if (email) email.placeholder = dict.ph_email;
+  if (phone) phone.placeholder = dict.ph_phone;
+
+  document.querySelectorAll('.lang-btn').forEach(function (btn) {
+    var on = btn.getAttribute('data-lang') === lang;
+    btn.classList.toggle('active', on);
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+
+  var copy = document.getElementById('footerCopy');
+  if (copy) copy.textContent = dict.footer_copy.replace('{year}', String(new Date().getFullYear()));
+
+  var err = document.getElementById('basicFormError');
+  if (err && err.classList.contains('show')) err.innerHTML = dict.form_error;
+
+  if (currentLegal) renderLegal(currentLegal);
+}
+
+/* ============================================================
+   MODALES
+   ============================================================ */
+function lockScroll(on) {
+  document.body.classList.toggle('modal-open', on);
+}
+function openBasicModal() {
+  lastFocused = document.activeElement;
+  document.getElementById('basicFormContainer').style.display = 'block';
+  document.getElementById('basicSuccessContainer').style.display = 'none';
+  document.getElementById('basicFormError').classList.remove('show');
+  document.getElementById('basicModal').classList.add('open');
+  lockScroll(true);
+  setTimeout(function () { document.getElementById('clientEmail').focus(); }, 60);
+}
+function closeBasicModal() {
+  document.getElementById('basicModal').classList.remove('open');
+  lockScroll(false);
+  if (lastFocused && lastFocused.focus) lastFocused.focus();
+}
+function renderLegal(kind) {
+  var dict = translations[visitor.lang];
+  document.getElementById('legalTitle').textContent = dict['legal_' + kind + '_title'];
+  document.getElementById('legalContent').innerHTML = dict['legal_' + kind + '_body'];
+}
+function openLegalModal(kind) {
+  if (!translations[visitor.lang]['legal_' + kind + '_body']) return;
+  lastFocused = document.activeElement;
+  currentLegal = kind;
+  renderLegal(kind);
+  var modal = document.getElementById('legalModal');
+  modal.classList.add('open');
+  modal.querySelector('.modal-body').scrollTop = 0;
+  lockScroll(true);
+  setTimeout(function () { modal.querySelector('.modal-close').focus(); }, 60);
+}
+function closeLegalModal() {
+  document.getElementById('legalModal').classList.remove('open');
+  currentLegal = null;
+  lockScroll(false);
+  if (lastFocused && lastFocused.focus) lastFocused.focus();
+}
+
+document.getElementById('basicModal').addEventListener('click', function (e) {
+  if (e.target === this) closeBasicModal();
+});
+document.getElementById('legalModal').addEventListener('click', function (e) {
+  if (e.target === this) closeLegalModal();
+});
+document.addEventListener('keydown', function (e) {
+  if (e.key !== 'Escape') return;
+  if (document.getElementById('legalModal').classList.contains('open')) closeLegalModal();
+  else if (document.getElementById('basicModal').classList.contains('open')) closeBasicModal();
+});
+
+/* ============================================================
+   CHAT: guarda idioma + id antes de navegar
+   ============================================================ */
+function goToChat() {
+  saveVisitor(visitor);
+  window.location.href = CHAT_PAGE;
+}
+
+/* ============================================================
+   FORMULARIO BOT BÁSICO
+   Poné tu access_key real de Web3Forms para activar el envío.
+   Sin clave, la solicitud queda guardada en este dispositivo.
+   ============================================================ */
+var WEB3FORMS_ACCESS_KEY = "b372da11-367c-4c32-ae45-3cb1d67a9af2";
+
+async function submitBasicOrder(event) {
+  event.preventDefault();
+  var btn = document.getElementById('submitBasicBtn');
+  var errBox = document.getElementById('basicFormError');
+  var dict = translations[visitor.lang];
+  errBox.classList.remove('show');
+
+  var email = document.getElementById('clientEmail').value.trim();
+  var phone = document.getElementById('clientPhone').value.trim();
+  var platforms = Array.from(document.querySelectorAll('input[name="platform"]:checked')).map(function (cb) { return cb.value; });
+
+  var lead = {
+    visitor_id: visitor.id,
+    email: email,
+    telefono_contacto: phone || "No proporcionado",
+    plataformas: platforms.join(", ") || "WhatsApp",
+    idioma_cliente: visitor.lang,
+    creado: new Date().toISOString()
+  };
+
+  var hasKey = WEB3FORMS_ACCESS_KEY && WEB3FORMS_ACCESS_KEY.indexOf('TU_ACCESS_KEY') === -1;
+
+  if (hasKey) {
+    btn.disabled = true;
+    btn.textContent = dict.btn_sending;
+    try {
+      var res = await fetch("https://api.web3forms.com/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(Object.assign({
+          access_key: WEB3FORMS_ACCESS_KEY,
+          subject: "Nuevo Pedido Bot Básico Mefdet (" + visitor.lang.toUpperCase() + ")",
+          from_name: "Mefdet website"
+        }, lead))
+      });
+      var data = await res.json().catch(function () { return {}; });
+      if (!res.ok || data.success === false) throw new Error("submit failed");
+    } catch (e) {
+      btn.disabled = false;
+      btn.innerHTML = dict.btn_send_order;
+      errBox.innerHTML = dict.form_error;
+      errBox.classList.add('show');
+      return;
+    }
+    btn.disabled = false;
+    btn.innerHTML = dict.btn_send_order;
+  }
+
+  try {
+    var prev = JSON.parse(localStorage.getItem('mefdet_leads') || '[]');
+    prev.push(lead);
+    localStorage.setItem('mefdet_leads', JSON.stringify(prev));
+  } catch (e) {}
+
+  saveVisitor(visitor);
+  document.getElementById('basicFormContainer').style.display = 'none';
+  document.getElementById('basicSuccessContainer').style.display = 'block';
+  document.getElementById('basicBotForm').reset();
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+document.addEventListener('DOMContentLoaded', function () {
+  setLanguage(visitor.lang);
+});
+</script>
+</body>
+</html>

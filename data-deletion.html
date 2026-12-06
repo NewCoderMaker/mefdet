@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Deletion — Mefdet</title>
+  <meta name="description" content="Request deletion of your personal data from Mefdet." />
+  <style>
+    :root {
+      --mefdet-dark: #0B3B59;
+      --mefdet-primary: #15699A;
+      --mefdet-gold: #F5C52C;
+      --bg: #f8fafc;
+      --text: #1e293b;
+      --muted: #64748b;
+      --line: #e2e8f0;
+      --ok: #16a34a;
+      --err: #b91c1c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    a { color: var(--mefdet-primary); font-weight: 600; }
+
+    .page-header {
+      background: var(--mefdet-dark);
+      color: #fff;
+      padding: 14px 20px;
+      border-bottom: 3px solid var(--mefdet-gold);
+    }
+
+    .header-inner {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: 1px;
+      font-size: 1.1rem;
+    }
+
+    .brand small {
+      display: block;
+      color: #bae6fd;
+      font-size: 0.76rem;
+      font-weight: 500;
+      letter-spacing: 0;
+    }
+
+    .back-link {
+      color: #e0f2fe;
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: background 0.2s ease;
+    }
+
+    .back-link:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    .page-main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 38px 20px 60px;
+      flex: 1;
+      width: 100%;
+    }
+
+    h1 {
+      color: var(--mefdet-dark);
+      font-size: 1.9rem;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 26px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 24px;
+      margin-bottom: 18px;
+    }
+
+    .card h2 {
+      color: var(--mefdet-dark);
+      font-size: 1.05rem;
+      margin-bottom: 10px;
+    }
+
+    .card p, .card li {
+      color: #334155;
+      font-size: 0.95rem;
+    }
+
+    .card ul {
+      margin: 10px 0 0 18px;
+    }
+
+    .card li {
+      margin-bottom: 6px;
+    }
+
+    .form-group {
+      margin-top: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--mefdet-dark);
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      transition: border-color 0.2s ease;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--mefdet-primary);
+    }
+
+    .submit-btn {
+      background: var(--mefdet-gold);
+      color: var(--mefdet-dark);
+      border: none;
+      font-size: 0.98rem;
+      font-weight: 800;
+      padding: 13px 22px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 14px;
+      width: 100%;
+      transition: background 0.2s ease;
+    }
+
+    .submit-btn:hover {
+      background: #e0b01b;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .alert {
+      display: none;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      margin-top: 14px;
+      font-weight: 500;
+    }
+
+    .alert.show { display: block; }
+
+    .alert.ok {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+
+    .alert.err {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: var(--err);
+    }
+
+    .page-footer {
+      background: var(--mefdet-dark);
+      color: #bae6fd;
+      text-align: center;
+      padding: 18px 20px;
+      font-size: 0.85rem;
+    }
+
+    .contact-line {
+      margin-top: 14px;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <header class="page-header">
+    <div class="header-inner">
+      <a href="/" class="brand">
+        MEFDET
+        <small>A little magic. A lot more time.</small>
+      </a>
+
+      <a href="/" class="back-link">← Back to home</a>
+    </div>
+  </header>
+
+  <main class="page-main">
+    <h1>Data Deletion Request</h1>
+    <p class="subtitle">You can request the deletion of all your personal data at any time.</p>
+
+    <section class="card">
+      <h2>How it works</h2>
+      <p>Enter the email you used with Mefdet. We will send you a confirmation email to verify the request. Once you confirm:</p>
+      <ul>
+        <li>All your answers, email, and associated records will be deleted within 30 days.</li>
+        <li>We will email you when the deletion is complete.</li>
+        <li>If you do not confirm the email within 7 days, the request will be cancelled automatically.</li>
+      </ul>
+
+      <form id="deletionForm">
+        <div class="form-group">
+          <label for="clientEmail">Your email address *</label>
+          <input type="email" id="clientEmail" class="form-control" required placeholder="you@business.com" />
+        </div>
+
+        <button type="submit" id="submitBtn" class="submit-btn">Request data deletion</button>
+
+        <div id="formAlert" class="alert" role="alert"></div>
+      </form>
+
+      <p class="contact-line">
+        You can also request deletion directly by emailing
+        <a href="mailto:GoldenTreeSoftware@protonmail.com?subject=Delete%20my%20data">GoldenTreeSoftware@protonmail.com</a>
+        with the subject "Delete my data".
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>What we delete</h2>
+      <ul>
+        <li>Your email address and contact details.</li>
+        <li>Your chat answers and form submissions.</li>
+        <li>Any lead records associated with your email.</li>
+      </ul>
+      <p style="margin-top: 10px;">
+        You can also clear the <strong>mefdet_visitor</strong> cookie in your browser at any time. The identifier is anonymous and does not contain your name.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>WhatsApp or Meta connections</h2>
+      <p>
+        If you connected your WhatsApp or Meta Business account, disconnection must be done from your own Meta Business portfolio. Mefdet does not retain access after the service is cancelled.
+      </p>
+    </section>
+  </main>
+
+  <footer class="page-footer">
+    © 2026 Mefdet. All rights reserved.
+  </footer>
+
+  <script>
+    // Esta clave es la misma que usás en talker.js (variable de entorno WEB3FORMS_ACCESS_KEY)
+    // Para el frontend tenés que poner una access key PÚBLICA de Web3Forms (generá una nueva en web3forms.com para este formulario).
+    const WEB3FORMS_KEY = "b372da11-367c-4c32-ae45-3cb1d67a9af2";
+
+    const form = document.getElementById('deletionForm');
+    const btn = document.getElementById('submitBtn');
+    const alertBox = document.getElementById('formAlert');
+
+    function showAlert(type, msg) {
+      alertBox.className = 'alert show ' + type;
+      alertBox.textContent = msg;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const email = document.getElementById('clientEmail').value.trim();
+
+      if (!email) {
+        showAlert('err', 'Please enter a valid email address.');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      alertBox.className = 'alert';
+
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_KEY,
+            subject: '[Mefdet] Data Deletion Request',
+            from_name: 'Mefdet website',
+            tipo_solicitud: 'DATA_DELETION',
+            email_cliente: email,
+            fecha_solicitud: new Date().toISOString()
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+
+        if (!res.ok || data.success === false) {
+          throw new Error('submit failed');
+        }
+
+        showAlert('ok', 'Request received. Check your inbox to confirm the deletion.');
+        form.reset();
+      } catch (err) {
+        showAlert('err', 'We could not send your request. Please email us directly at GoldenTreeSoftware@protonmail.com');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Request data deletion';
+      }
+    });
+  </script>
+
+</body>
+</html>
